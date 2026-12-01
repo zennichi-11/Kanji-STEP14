@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KUIS KANJI IRODORI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F4F7FB;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --text-primary: #1E293B;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-blue: #2563EB;
+      --accent-blue-hover: #1D4ED8;
+      --accent-blue-soft: #EFF6FF;
+      --accent-blue-border: #BFDBFE;
+      --border-light: #E2E8F0;
+      --shadow-soft: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -3px rgba(15, 23, 42, 0.03);
+      --shadow-btn: 0 2px 6px rgba(37, 99, 235, 0.14);
+
+      /* Pastel Result Modal Palette */
+      --correct-bg: #ECFDF5;
+      --correct-border: #A7F3D0;
+      --correct-badge-bg: #D1FAE5;
+      --correct-text: #065F46;
+      --correct-btn: #059669;
+
+      --wrong-bg: #FEF2F2;
+      --wrong-border: #FECACA;
+      --wrong-badge-bg: #FEE2E2;
+      --wrong-text: #991B1B;
+      --wrong-btn: #DC2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      width: calc(100% - 24px);
+      max-width: 680px;
+      margin: 12px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      box-shadow: var(--shadow-soft);
+      padding: clamp(18px, 4vw, 30px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        width: 100%;
+        max-width: 680px;
+        margin: 0 auto;
+      }
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Typography & Badges */
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue-border);
+      font-size: clamp(0.68rem, 2.2vw, 0.78rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .kanji-logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+      border: 1.5px solid #93C5FD;
+      border-radius: 16px;
+      padding: 10px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+
+    .kanji-logo-text {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: clamp(1.65rem, 5vw, 2.15rem);
+      font-weight: 700;
+      color: var(--accent-blue);
+      writing-mode: horizontal-tb;
+      white-space: nowrap;
+      line-height: 1.1;
+      letter-spacing: 0.08em;
+    }
+
+    .main-title {
+      font-size: clamp(1.45rem, 5vw, 1.9rem);
+      font-weight: 800;
+      text-align: center;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .main-subtitle {
+      font-size: clamp(0.84rem, 2.6vw, 0.94rem);
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.5;
+      margin-bottom: 22px;
+      max-width: 480px;
+      align-self: center;
+    }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      background: #FFFFFF;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .error-hint {
+      font-size: 0.8rem;
+      color: #DC2626;
+      font-weight: 600;
+      min-height: 18px;
+      margin-top: -2px;
+      text-align: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 18px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+    }
+
+    /* Clickable Compact Credit Badge */
+    .credit-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .credit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 5px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      pointer-events: auto;
+      position: relative;
+      z-index: 2;
+      user-select: none;
+    }
+
+    .credit-badge:hover {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue-border);
+      color: var(--accent-blue);
+    }
+
+    .credit-badge svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Chapter Selection Screen */
+    .chapter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .greeting-pill {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-blue-border);
+      max-width: 70%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-text-back {
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-text-back:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .section-title {
+      font-size: clamp(1.2rem, 4vw, 1.45rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .section-desc {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .chapter-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chapter-card:hover {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+    }
+
+    .chapter-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .chapter-card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .chapter-card-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .chapter-count-pill {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue-border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chapter-card:hover .chapter-count-pill {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      border-color: var(--accent-blue);
+    }
+
+    /* Quiz Screen */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 10px;
+    }
+
+    .quiz-meta-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .quiz-chapter-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .quiz-progress-text {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .quiz-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .user-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 5px 10px;
+      border-radius: 999px;
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-chip {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      border: 1px solid var(--accent-blue-border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-blue);
+      border-radius: 999px;
+      width: 0%;
+    }
+
+    .question-prompt-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    /* Overflow-safe Kanji Box */
+    .kanji-box {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: 18px;
+      padding: clamp(18px, 4vw, 28px) clamp(14px, 3.5vw, 24px);
+      min-height: clamp(104px, 18vh, 145px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .kanji-question-text {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: clamp(1.35rem, 6vw, 2.35rem);
+      line-height: 1.35;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .kanji-question-text.long-phrase {
+      font-size: clamp(1.05rem, 4.2vw, 1.55rem);
+    }
+
+    .kanji-question-text.medium-phrase {
+      font-size: clamp(1.25rem, 5vw, 1.95rem);
+    }
+
+    /* Options Grid */
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text-primary);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn:hover:not(:disabled) .option-key {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      border-color: var(--accent-blue);
+    }
+
+    .option-reading {
+      font-family: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(0.92rem, 3.2vw, 1.04rem);
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .quiz-footer-bar {
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 2px;
+    }
+
+    /* Instant Centered Modal Popup (No Animation / Transition) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      border-radius: 20px;
+      padding: clamp(18px, 4vw, 24px);
+      border: 2px solid transparent;
+      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .modal-card.is-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .modal-card.is-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .modal-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .modal-card.is-correct .modal-status-banner {
+      background: var(--correct-badge-bg);
+      color: var(--correct-text);
+    }
+
+    .modal-card.is-wrong .modal-status-banner {
+      background: var(--wrong-badge-bg);
+      color: var(--wrong-text);
+    }
+
+    .modal-content-box {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-kanji-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .modal-kanji-word {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: clamp(1.3rem, 4.5vw, 1.7rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .modal-reading-word {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-top: 2px;
+    }
+
+    .modal-detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .modal-detail-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .modal-detail-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .modal-example-box {
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-light);
+    }
+
+    .modal-example-jp {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .modal-example-id {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .modal-action-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .modal-card.is-correct .modal-action-btn {
+      background: var(--correct-btn);
+    }
+
+    .modal-card.is-wrong .modal-action-btn {
+      background: var(--wrong-btn);
+    }
+
+    /* Evaluation Screen */
+    .eval-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .eval-user-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .eval-chapter-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .eval-score-big {
+      font-size: clamp(2.2rem, 7vw, 2.9rem);
+      font-weight: 800;
+      color: var(--accent-blue);
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 20px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .rank-nyuumon {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+    }
+
+    .rank-senpai {
+      background: #DBEAFE;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+
+    .rank-king {
+      background: #D1FAE5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .eval-rank-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .eval-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .stat-val.green {
+      color: #059669;
+    }
+
+    .stat-val.red {
+      color: #DC2626;
+    }
+
+    .stat-lbl {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .eval-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    @media (min-width: 520px) {
+      .chapter-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .chapter-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .options-list {
+        grid-template-columns: 1fr 1fr;
+      }
+      .eval-actions {
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- 1. START SCREEN -->
+    <section id="screen-start" class="screen active">
+      <div class="top-pill">Kanji no Renshuu</div>
+
+      <div class="kanji-logo-badge" aria-label="Logo Kanji">
+        <span class="kanji-logo-text">漢字</span>
+      </div>
+
+      <h1 class="main-title">KUIS KANJI IRODORI</h1>
+      <p class="main-subtitle">
+        Latihan kosakata Kanji Tingkat Dasar 1 (A2-1) &amp; Tingkat Dasar 2 (A2-2) Bab 15 dan Bab 16
+      </p>
+
+      <div class="form-group">
+        <label for="input-username" class="form-label">名前</label>
+        <input
+          type="text"
+          id="input-username"
+          class="text-input"
+          autocomplete="off"
+          maxlength="32"
+        />
+        <div id="name-error" class="error-hint" role="alert"></div>
+      </div>
+
+      <button type="button" id="btn-start" class="btn-primary">
+        Mulai Latihan Kanji
+      </button>
+
+      <div class="credit-wrap">
+        <a class="credit-badge" href="https://www.instagram.com/ksmrr_?gwpx=MTZuYTV0eW5jM2cydA==" target="_top" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>@ksmrr_</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. CHAPTER SELECTION SCREEN -->
+    <section id="screen-chapters" class="screen">
+      <div class="chapter-header">
+        <div id="display-user-greeting" class="greeting-pill">Peserta</div>
+        <button type="button" id="btn-back-start" class="btn-text-back">Ganti Nama</button>
+      </div>
+
+      <h2 class="section-title">Pilih Bab Latihan</h2>
+      <p class="section-desc">Pilih salah satu modul di bawah ini untuk memulai sesi kuis acak.</p>
+
+      <div id="chapter-list" class="chapter-grid"></div>
+
+      <div class="credit-wrap">
+        <a class="credit-badge" href="https://www.instagram.com/ksmrr_?gwpx=MTZuYTV0eW5jM2cydA==" target="_top" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>@ksmrr_</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. QUIZ SCREEN -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-topbar">
+        <div class="quiz-meta-left">
+          <span id="quiz-chapter-label" class="quiz-chapter-tag">Irodori A2-1 • Bab 15</span>
+          <span id="quiz-progress-label" class="quiz-progress-text">Soal 1 / 71</span>
+        </div>
+        <div class="quiz-meta-right">
+          <span id="quiz-user-chip" class="user-chip">Peserta</span>
+          <span id="quiz-score-chip" class="score-chip">Benar: 0</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="quiz-progress-bar" class="progress-fill"></div>
+      </div>
+
+      <div class="question-prompt-label">Pilih cara baca Hiragana yang tepat untuk Kanji berikut:</div>
+
+      <div class="kanji-box">
+        <div id="kanji-display" class="kanji-question-text">症状</div>
+      </div>
+
+      <div id="options-container" class="options-list"></div>
+
+      <div class="quiz-footer-bar">
+        <button type="button" id="btn-quit-quiz" class="btn-text-back">← Ganti Bab</button>
+      </div>
+    </section>
+
+    <!-- 5. EVALUATION SCREEN -->
+    <section id="screen-result" class="screen">
+      <div class="top-pill">SELESAI LATIHAN</div>
+      <h2 class="main-title" style="margin-bottom: 14px;">Hasil Evaluasi</h2>
+
+      <div class="eval-card">
+        <div id="eval-username" class="eval-user-name">Peserta</div>
+        <div id="eval-chapter" class="eval-chapter-name">Irodori A2-1 • Bab 15</div>
+        <div id="eval-score" class="eval-score-big">100%</div>
+        <div id="eval-rank-badge" class="rank-badge rank-king">King</div>
+        <p id="eval-rank-desc" class="eval-rank-desc">Luar biasa! Penguasaan bacaan Kanji kamu sangat tajam.</p>
+      </div>
+
+      <div class="eval-stats-grid">
+        <div class="stat-box">
+          <div id="stat-total" class="stat-val">71</div>
+          <div class="stat-lbl">Total Soal</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-correct" class="stat-val green">71</div>
+          <div class="stat-lbl">Benar</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-wrong" class="stat-val red">0</div>
+          <div class="stat-lbl">Salah</div>
+        </div>
+      </div>
+
+      <div class="eval-actions">
+        <button type="button" id="btn-retry-chapter" class="btn-primary">Ulangi Bab Ini</button>
+        <button type="button" id="btn-choose-chapter" class="btn-secondary">Pilih Bab Lain</button>
+      </div>
+
+      <div class="credit-wrap">
+        <a class="credit-badge" href="https://www.instagram.com/ksmrr_?gwpx=MTZuYTV0eW5jM2cydA==" target="_top" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>@ksmrr_</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. INSTANT CENTERED EXPLANATION MODAL -->
+  <div id="explanation-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-status-text">
+    <div id="modal-card" class="modal-card is-correct">
+      <div id="modal-status-text" class="modal-status-banner">Benar</div>
+
+      <div class="modal-content-box">
+        <div class="modal-kanji-row">
+          <div id="modal-kanji" class="modal-kanji-word">症状</div>
+          <div id="modal-reading" class="modal-reading-word">しょうじょう</div>
+        </div>
+
+        <div class="modal-detail-item">
+          <span class="modal-detail-label">Arti Resmi</span>
+          <span id="modal-meaning" class="modal-detail-value">gejala penyakit</span>
+        </div>
+
+        <div class="modal-detail-item">
+          <span class="modal-detail-label">Contoh Kalimat</span>
+          <div class="modal-example-box">
+            <div id="modal-example-jp" class="modal-example-jp">どんな症状がありますか。</div>
+            <div id="modal-example-id" class="modal-example-id">Gejala penyakit seperti apa yang Anda alami?</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="btn-modal-next" class="modal-action-btn">Mengerti</button>
+    </div>
+  </div>
+
+  <script>
+    const KANJI_BANK = {
+      "a2_1_15": {
+        title: "Irodori A2-1 • Bab 15",
+        subtitle: "Tingkat Dasar 1 • Kesehatan & Rumah Sakit",
+        items: [
+          { k: "症状", r: "しょうじょう", m: "gejala penyakit", exJp: "どんな症状がありますか。", exId: "Gejala penyakit seperti apa yang Anda alami?" },
+          { k: "痛い", r: "いたい", m: "sakit", exJp: "のどが痛いです。", exId: "Tenggorokan saya sakit." },
+          { k: "お腹", r: "おなか", m: "perut", exJp: "お腹が痛くなりました。", exId: "Perut saya menjadi sakit." },
+          { k: "熱", r: "ねつ", m: "demam", exJp: "きのうから熱があります。", exId: "Saya demam sejak kemarin." },
+          { k: "出る", r: "でる", m: "keluar / sedang mengalami (batuk/pilek)", exJp: "せきと鼻水が出ます。", exId: "Saya mengalami batuk dan pilek." },
+          { k: "鼻水", r: "はなみず", m: "ingus (saat pilek)", exJp: "朝から鼻水が止まりません。", exId: "Ingus tidak berhenti sejak pagi." },
+          { k: "吐き気", r: "はきけ", m: "mual", exJp: "少し吐き気があります。", exId: "Saya merasa sedikit mual." },
+          { k: "吐き気がする", r: "はきけがする", m: "merasa mual", exJp: "食後に吐き気がします。", exId: "Saya merasa mual setelah makan." },
+          { k: "食欲", r: "しょくよく", m: "nafsu makan", exJp: "あまり食欲がありません。", exId: "Saya tidak terlalu punya nafsu makan." },
+          { k: "目", r: "め", m: "mata", exJp: "目がかゆいです。", exId: "Mata saya terasa gatal." },
+          { k: "足", r: "あし", m: "kaki", exJp: "階段で足をけがしました。", exId: "Kaki saya terluka di tangga." },
+          { k: "頭", r: "あたま", m: "kepala", exJp: "頭がずきずき痛いです。", exId: "Kepala saya sakit berdenyut." },
+          { k: "転ぶ", r: "ころぶ", m: "jatuh", exJp: "道で転んでしまいました。", exId: "Saya terjatuh di jalan." },
+          { k: "〜週間", r: "〜しゅうかん", m: "~ minggu/pekan", exJp: "1週間くらいせきが続いています。", exId: "Batuk berlanjut sekitar 1 minggu." },
+          { k: "花粉症", r: "かふんしょう", m: "alergi polen (serbuk sari)", exJp: "春になると花粉症になります。", exId: "Saat musim semi tiba, saya terkena alergi polen." },
+          { k: "保険証", r: "ほけんしょう", m: "kartu asuransi kesehatan", exJp: "受付で保険証を見せてください。", exId: "Tolong tunjukkan kartu asuransi kesehatan di resepsionis." },
+          { k: "問診票", r: "もんしんひょう", m: "kuesioner; daftar pertanyaan (seputar pemeriksaan)", exJp: "この問診票に記入してください。", exId: "Silakan isi kuesioner pemeriksaan ini." },
+          { k: "薬", r: "くすり", m: "obat", exJp: "食後に薬を飲みます。", exId: "Saya minum obat sesudah makan." },
+          { k: "飲む", r: "のむ", m: "minum (minum obat)", exJp: "水で薬を飲んでください。", exId: "Tolong minum obatnya dengan air." },
+          { k: "会う", r: "あう", m: "bertemu", exJp: "病院で友達に会いました。", exId: "Saya bertemu teman di rumah sakit." },
+          { k: "診察券", r: "しんさつけん", m: "kartu registrasi pasien (pada klinik/rumah sakit)", exJp: "診察券はお持ちですか。", exId: "Apakah Anda membawa kartu registrasi pasien?" },
+          { k: "処方せん", r: "しょほうせん", m: "resep obat", exJp: "処方せんを薬局に持っていきます。", exId: "Saya membawa resep obat ke apotek." },
+          { k: "記入する", r: "きにゅうする", m: "mengisi", exJp: "ここに名前を記入してください。", exId: "Silakan isi nama di sini." },
+          { k: "医者", r: "いしゃ", m: "dokter", exJp: "医者にみてもらいました。", exId: "Saya sudah diperiksa oleh dokter." },
+          { k: "〜度〜分", r: "〜ど〜ぶ", m: "~ derajat", exJp: "熱は38度5分あります。", exId: "Demamnya 38,5 derajat." },
+          { k: "口", r: "くち", m: "mulut", exJp: "大きく口を開けてください。", exId: "Tolong buka mulut lebar-lebar." },
+          { k: "検査する", r: "けんさする", m: "memeriksa", exJp: "病院で血液を検査しました。", exId: "Darah saya diperiksa di rumah sakit." },
+          { k: "下がる", r: "さがる", m: "turun (contoh: demam turun)", exJp: "薬を飲んで熱が下がりました。", exId: "Setelah minum obat, demamnya turun." },
+          { k: "薬局", r: "やっきょく", m: "apotek", exJp: "近くの薬局で薬をもらいます。", exId: "Saya mengambil obat di apotek terdekat." },
+          { k: "性別", r: "せいべつ", m: "jenis kelamin", exJp: "問診票の性別に丸をつけます。", exId: "Saya melingkari jenis kelamin di kuesioner." },
+          { k: "病気にかかる", r: "びょうきにかかる", m: "menderita penyakit", exJp: "今まで大きな病気にかかったことがありますか。", exId: "Apakah selama ini Anda pernah menderita penyakit berat?" },
+          { k: "現在", r: "げんざい", m: "saat ini", exJp: "現在、飲んでいる薬はありますか。", exId: "Apakah ada obat yang sedang diminum saat ini?" },
+          { k: "女性", r: "じょせい", m: "wanita", exJp: "女性の方はこちらにも記入してください。", exId: "Untuk wanita, silakan isi bagian ini juga." },
+          { k: "妊娠する", r: "にんしんする", m: "hamil", exJp: "現在妊娠していますか。", exId: "Apakah saat ini sedang hamil?" },
+          { k: "記入例", r: "きにゅうれい", m: "contoh pengisian", exJp: "記入例を見て書いてください。", exId: "Silakan tulis sambil melihat contoh pengisian." },
+          { k: "記入日", r: "きにゅうび", m: "tanggal pengisian", exJp: "上に今日の記入日を書きます。", exId: "Tulis tanggal pengisian hari ini di bagian atas." },
+          { k: "大正/大", r: "たいしょう", m: "nama era di Jepang", exJp: "大正は日本の年号です。", exId: "Taisho adalah nama era di Jepang." },
+          { k: "昭和/昭", r: "しょうわ", m: "nama era di Jepang", exJp: "父は昭和50年に生まれました。", exId: "Ayah saya lahir pada tahun Showa 50." },
+          { k: "平成/平", r: "へいせい", m: "nama era di Jepang", exJp: "私は平成10年生まれです。", exId: "Saya lahir pada era Heisei tahun ke-10." },
+          { k: "令和/令", r: "れいわ", m: "nama era di Jepang", exJp: "今年は令和の時代です。", exId: "Tahun ini adalah era Reiwa." },
+          { k: "〜才", r: "〜さい", m: "~ tahun (usia)", exJp: "年齢は25才です。", exId: "Usia saya 25 tahun." },
+          { k: "今までに", r: "いままでに", m: "sejauh ini; sampai saat ini", exJp: "今までに手術をしたことがありますか。", exId: "Apakah sejauh ini Anda pernah menjalani operasi?" },
+          { k: "病気", r: "びょうき", m: "sakit; penyakit", exJp: "病気のときはゆっくり休みます。", exId: "Saat sakit, saya beristirahat dengan tenang." },
+          { k: "病名", r: "びょうめい", m: "nama penyakit", exJp: "ここに病名を書いてください。", exId: "Silakan tulis nama penyakitnya di sini." },
+          { k: "〜本", r: "〜ほん／ぼん／ぽん", m: "satuan benda panjang/botol", exJp: "薬を1日3本飲みます。", exId: "Saya minum obat 3 botol sehari." },
+          { k: "〜の方", r: "〜のかた", m: "bentuk sopan untuk orang", exJp: "アレルギーのある方はお知らせください。", exId: "Bagi yang memiliki alergi, harap beri tahu." },
+          { k: "答える", r: "こたえる", m: "menjawab", exJp: "医者の質問に答えます。", exId: "Saya menjawab pertanyaan dokter." },
+          { k: "〜週目", r: "〜しゅうめ", m: "minggu ke-", exJp: "日本に来て2週目です。", exId: "Ini minggu ke-2 sejak saya datang ke Jepang." },
+          { k: "下げる", r: "さげる", m: "menurunkan (contoh: menurunkan demam)", exJp: "この薬は熱を下げます。", exId: "Obat ini menurunkan demam." },
+          { k: "抑える", r: "おさえる", m: "meredakan", exJp: "せきを抑える薬をもらいました。", exId: "Saya mendapat obat untuk meredakan batuk." },
+          { k: "痛み止め", r: "いたみどめ", m: "obat penghilang rasa sakit", exJp: "歯が痛いので痛み止めを飲みます。", exId: "Karena gigi sakit, saya minum obat penghilang rasa sakit." },
+          { k: "間をあける", r: "あいだをあける", m: "berselang; memberi jarak antar waktu", exJp: "6時間以上間をあけて飲んでください。", exId: "Minumlah dengan memberi jeda waktu 6 jam atau lebih." },
+          { k: "〜以上", r: "〜いじょう", m: "~ atau lebih", exJp: "4時間以上あけてから飲みます。", exId: "Minum setelah berselang 4 jam atau lebih." },
+          { k: "胃", r: "い", m: "lambung", exJp: "胃が痛くて食べられません。", exId: "Lambung saya sakit sehingga tidak bisa makan." },
+          { k: "守る", r: "まもる", m: "melindungi", exJp: "この薬は胃を守ります。", exId: "Obat ini melindungi lambung." },
+          { k: "運転する", r: "うんてんする", m: "berkendara; mengemudi", exJp: "薬を飲んだあと、車を運転しないでください。", exId: "Setelah minum obat, jangan mengemudikan mobil." },
+          { k: "食後", r: "しょくご", m: "sesudah makan", exJp: "この薬は食後に飲みます。", exId: "Obat ini diminum sesudah makan." },
+          { k: "眠い", r: "ねむい", m: "mengantuk", exJp: "薬を飲むと眠くなります。", exId: "Jika minum obat ini, menjadi mengantuk." },
+          { k: "解熱剤", r: "げねつざい", m: "obat penurun panas/demam", exJp: "熱が高いときに解熱剤を飲みます。", exId: "Minumlah obat penurun panas saat demam tinggi." },
+          { k: "熱が高い", r: "ねつがたかい", m: "demam tinggi", exJp: "朝から熱が高いです。", exId: "Sejak pagi demam saya tinggi." },
+          { k: "夕方/夕", r: "ゆうがた", m: "sore; sore hari", exJp: "夕方にまた熱が出ました。", exId: "Pada sore hari demamnya muncul lagi." },
+          { k: "寝る前/寝前", r: "ねるまえ", m: "sebelum tidur", exJp: "寝る前に1錠飲んでください。", exId: "Tolong minum 1 butir sebelum tidur." },
+          { k: "用法", r: "ようほう", m: "cara penggunaan", exJp: "薬の袋に用法が書いてあります。", exId: "Pada kantong obat tertulis cara penggunaannya." },
+          { k: "用量", r: "ようりょう", m: "dosis", exJp: "決められた用量を守ってください。", exId: "Patuhilah dosis yang telah ditentukan." },
+          { k: "説明書", r: "せつめいしょ", m: "instruksi; deskripsi", exJp: "薬の説明書をよく読みます。", exId: "Saya membaca instruksi obat dengan saksama." },
+          { k: "効能", r: "こうのう", m: "efek", exJp: "この薬の効能は熱を下げることです。", exId: "Efek obat ini adalah menurunkan demam." },
+          { k: "注意事項", r: "ちゅういじこう", m: "peringatan; catatan", exJp: "注意事項を確認してから飲みます。", exId: "Saya minum obat setelah mengecek catatan peringatan." },
+          { k: "夕食後", r: "ゆうしょくご", m: "sesudah makan malam", exJp: "夕食後にこの薬を飲みます。", exId: "Saya minum obat ini sesudah makan malam." },
+          { k: "〜錠", r: "〜じょう", m: "~ butir (contoh: 2 butir obat)", exJp: "1回に2錠飲んでください。", exId: "Tolong minum 2 butir sekali minum." },
+          { k: "〜日分", r: "〜にちぶん", m: "untuk ~ hari (contoh: untuk 5 hari)", exJp: "5日分の薬をもらいました。", exId: "Saya menerima obat untuk 5 hari." },
+          { k: "毎食後", r: "まいしょくご", m: "setiap sehabis makan", exJp: "毎食後、薬を飲んでいます。", exId: "Saya minum obat setiap sehabis makan." }
+        ]
+      },
+      "a2_1_16": {
+        title: "Irodori A2-1 • Bab 16",
+        subtitle: "Tingkat Dasar 1 • Kesehatan & Pencegahan Penyakit",
+        items: [
+          { k: "顔", r: "かお", m: "muka; wajah", exJp: "朝起きて顔を洗います。", exId: "Bangun pagi lalu mencuci wajah." },
+          { k: "体", r: "からだ", m: "badan", exJp: "毎日運動して体を動かします。", exId: "Berolahraga setiap hari untuk menggerakkan badan." },
+          { k: "頭", r: "あたま", m: "kepala", exJp: "少し頭が重いです。", exId: "Kepala terasa agak berat." },
+          { k: "鼻", r: "はな", m: "hidung", exJp: "鼻がつまって苦しいです。", exId: "Hidung tersumbat dan terasa tidak nyaman." },
+          { k: "歯", r: "は", m: "gigi", exJp: "寝る前に歯をみがきます。", exId: "Menggosok gigi sebelum tidur." },
+          { k: "首", r: "くび", m: "leher", exJp: "パソコンを見すぎて首が痛いです。", exId: "Leher sakit karena terlalu lama melihat komputer." },
+          { k: "目", r: "め", m: "mata", exJp: "目が疲れました。", exId: "Mata saya lelah." },
+          { k: "耳", r: "みみ", m: "telinga", exJp: "右の耳が痛いです。", exId: "Telinga kanan saya sakit." },
+          { k: "口", r: "くち", m: "mulut", exJp: "うがいをして口をきれいにします。", exId: "Berkumur untuk membersihkan mulut." },
+          { k: "肩", r: "かた", m: "bahu", exJp: "重い荷物を持って肩が痛いです。", exId: "Bahu sakit karena membawa barang berat." },
+          { k: "胸", r: "むね", m: "dada", exJp: "胸が少し苦しいです。", exId: "Dada terasa sedikit sesak." },
+          { k: "お腹", r: "おなか", m: "perut", exJp: "冷たいものを飲みすぎてお腹が痛いです。", exId: "Perut sakit karena terlalu banyak minum yang dingin." },
+          { k: "足", r: "あし", m: "kaki", exJp: "たくさん歩いて足が疲れました。", exId: "Kaki lelah karena banyak berjalan." },
+          { k: "背中", r: "せなか", m: "punggung", exJp: "背中が痛くて寝られません。", exId: "Punggung sakit sehingga tidak bisa tidur." },
+          { k: "腰", r: "こし", m: "pinggang", exJp: "ずっと座っていたので腰が痛いです。", exId: "Pinggang sakit karena terus duduk." },
+          { k: "腕", r: "うで", m: "lengan", exJp: "腕に注射をしました。", exId: "Saya disuntik di lengan." },
+          { k: "手", r: "て", m: "tangan", exJp: "外から帰ったら手を洗います。", exId: "Setelah pulang dari luar, mencuci tangan." },
+          { k: "指", r: "ゆび", m: "jari", exJp: "料理中に指を切りました。", exId: "Jari teriris saat memasak." },
+          { k: "肩がこる", r: "かたがこる", m: "bahu kaku", exJp: "仕事が忙しくて肩がこります。", exId: "Bahu kaku karena pekerjaan sibuk." },
+          { k: "痛い", r: "いたい", m: "sakit", exJp: "腰がとても痛いです。", exId: "Pinggang saya sangat sakit." },
+          { k: "胃", r: "い", m: "lambung", exJp: "ストレスで胃の調子が悪いです。", exId: "Kondisi lambung tidak baik karena stres." },
+          { k: "調子が悪い", r: "ちょうしがわるい", m: "dalam kondisi tidak baik", exJp: "今日は少し体の調子が悪いです。", exId: "Hari ini kondisi badan sedikit tidak baik." },
+          { k: "二日酔い", r: "ふつかよい", m: "keadaan tidak nyaman setelah bangun tidur akibat alkohol", exJp: "お酒を飲みすぎて二日酔いです。", exId: "Saya mabuk berat setelah bangun tidur karena terlalu banyak minum alkohol." },
+          { k: "眠れない", r: "ねむれない", m: "tidak bisa tidur", exJp: "心配事があって夜眠れません。", exId: "Tidak bisa tidur malam karena ada hal yang dicemaskan." },
+          { k: "お風呂に入る", r: "おふろにはいる", m: "mandi", exJp: "ゆっくりお風呂に入って体を温めます。", exId: "Mandi berendam dengan santai untuk menghangatkan badan." },
+          { k: "温める", r: "あたためる", m: "menghangatkan", exJp: "温かい飲み物でお腹を温めます。", exId: "Menghangatkan perut dengan minuman hangat." },
+          { k: "温かい", r: "あたたかい", m: "hangat", exJp: "温かいスープを飲みました。", exId: "Saya minum sup hangat." },
+          { k: "飲む", r: "のむ", m: "minum (minum obat)", exJp: "胃薬を飲みました。", exId: "Saya sudah minum obat lambung." },
+          { k: "薬", r: "くすり", m: "obat", exJp: "頭痛の薬を持っています。", exId: "Saya membawa obat sakit kepala." },
+          { k: "最近", r: "さいきん", m: "akhir-akhir ini", exJp: "最近、よく眠れません。", exId: "Akhir-akhir ini saya tidak bisa tidur nyenyak." },
+          { k: "試す", r: "ためす", m: "mencoba", exJp: "新しいストレッチを試してみました。", exId: "Saya mencoba peregangan baru." },
+          { k: "飲みすぎる", r: "のみすぎる", m: "terlalu banyak minum; kebanyakan minum", exJp: "きのうお酒を飲みすぎました。", exId: "Kemarin saya terlalu banyak minum alkohol." },
+          { k: "疲れている", r: "つかれている", m: "lelah", exJp: "今週は仕事で疲れています。", exId: "Minggu ini saya lelah karena pekerjaan." },
+          { k: "寝不足", r: "ねぶそく", m: "kurang tidur", exJp: "毎日遅くまで起きていて寝不足です。", exId: "Saya kurang tidur karena begadang setiap hari." },
+          { k: "健康", r: "けんこう", m: "kesehatan", exJp: "健康のために毎日歩いています。", exId: "Saya berjalan kaki setiap hari demi kesehatan." },
+          { k: "運動", r: "うんどう", m: "olahraga", exJp: "週末に公園で運動します。", exId: "Berolahraga di taman pada akhir pekan." },
+          { k: "走る", r: "はしる", m: "lari; berlari", exJp: "毎朝30分走っています。", exId: "Saya berlari 30 menit setiap pagi." },
+          { k: "歩く", r: "あるく", m: "berjalan", exJp: "駅まで歩いて行きます。", exId: "Pergi berjalan kaki sampai stasiun." },
+          { k: "泳ぐ", r: "およぐ", m: "berenang", exJp: "プールで1時間泳ぎました。", exId: "Saya berenang 1 jam di kolam renang." },
+          { k: "食生活", r: "しょくせいかつ", m: "kebiasaan mengonsumsi makanan/minuman", exJp: "バランスのよい食生活を心がけます。", exId: "Saya berusaha menjaga kebiasaan makan yang seimbang." },
+          { k: "食べすぎる", r: "たべすぎる", m: "terlalu banyak makan", exJp: "おいしくて食べすぎました。", exId: "Karena enak, saya terlalu banyak makan." },
+          { k: "睡眠", r: "すいみん", m: "tidur", exJp: "十分な睡眠をとることが大切です。", exId: "Mendapatkan tidur yang cukup itu penting." },
+          { k: "早く", r: "はやく", m: "cepat; awal", exJp: "今日は早く寝ます。", exId: "Hari ini saya tidur lebih awal." },
+          { k: "起きる", r: "おきる", m: "bangun", exJp: "毎朝6時に起きます。", exId: "Saya bangun jam 6 setiap pagi." },
+          { k: "気をつける", r: "きをつける", m: "berhati-hati; memperhatikan", exJp: "健康に気をつけて生活します。", exId: "Hidup dengan memperhatikan kesehatan." },
+          { k: "食中毒", r: "しょくちゅうどく", m: "keracunan makanan", exJp: "夏は食中毒に気をつけましょう。", exId: "Mari berhati-hati terhadap keracunan makanan di musim panas." },
+          { k: "原因", r: "げんいん", m: "penyebab", exJp: "食中毒の原因を調べます。", exId: "Menyelidiki penyebab keracunan makanan." },
+          { k: "症状", r: "しょうじょう", m: "gejala penyakit", exJp: "主な症状は腹痛と下痢です。", exId: "Gejala utamanya adalah sakit perut dan diare." },
+          { k: "予防法", r: "よぼうほう", m: "cara pencegahan", exJp: "病気の予防法を学びます。", exId: "Mempelajari cara pencegahan penyakit." },
+          { k: "腹痛", r: "ふくつう", m: "sakit perut", exJp: "激しい腹痛があります。", exId: "Mengalami sakit perut yang hebat." },
+          { k: "下痢", r: "げり", m: "diare", exJp: "朝から下痢が続いています。", exId: "Diare berlanjut sejak pagi." },
+          { k: "手洗い", r: "てあらい", m: "cuci tangan", exJp: "せっけんで手洗いをします。", exId: "Melakukan cuci tangan dengan sabun." },
+          { k: "加熱する", r: "かねつする", m: "memanaskan", exJp: "肉や魚はよく加熱して食べます。", exId: "Daging dan ikan dimakan setelah dipanaskan dengan baik." },
+          { k: "発生する", r: "はっせいする", m: "muncul; terjadi", exJp: "県内で食中毒が発生しました。", exId: "Terjadi keracunan makanan di dalam prefektur." },
+          { k: "貝", r: "かい", m: "kerang", exJp: "貝は中心部まで加熱してください。", exId: "Panaskan kerang hingga ke bagian dalamnya." },
+          { k: "感染する", r: "かんせんする", m: "terinfeksi; tertular", exJp: "ウイルスに感染しないようにします。", exId: "Berusaha agar tidak terinfeksi virus." },
+          { k: "調理する", r: "ちょうりする", m: "memasak", exJp: "調理する前に手を洗います。", exId: "Mencuci tangan sebelum memasak." },
+          { k: "予防する", r: "よぼうする", m: "mencegah", exJp: "手洗いで病気を予防します。", exId: "Mencegah penyakit dengan mencuci tangan." },
+          { k: "急増", r: "きゅうぞう", m: "bertambah dengan cepat", exJp: "患者が急増しています。", exId: "Jumlah pasien bertambah dengan cepat." },
+          { k: "県内", r: "けんない", m: "dalam prefektur", exJp: "県内の病院で検査を受けました。", exId: "Saya menjalani pemeriksaan di rumah sakit dalam prefektur." },
+          { k: "話題", r: "わだい", m: "topik", exJp: "ニュースで話題になっています。", exId: "Sedang menjadi topik di berita." },
+          { k: "汚染された", r: "おせんされた", m: "terkontaminasi", exJp: "汚染された水は飲まないでください。", exId: "Jangan minum air yang terkontaminasi." },
+          { k: "十分に / 十分（な）", r: "じゅうぶんに / じゅうぶん（な）", m: "dengan cukup / cukup", exJp: "食べ物を十分に加熱します。", exId: "Memanaskan makanan dengan cukup." },
+          { k: "起こす", r: "おこす", m: "menyebabkan", exJp: "この菌は食中毒を起こします。", exId: "Bakteri ini menyebabkan keracunan makanan." },
+          { k: "食事前", r: "しょくじまえ", m: "sebelum makan", exJp: "食事前に必ず手を洗います。", exId: "Selalu mencuci tangan sebelum makan." },
+          { k: "前後", r: "ぜんご", m: "sebelum dan sesudah", exJp: "調理の前後には手洗いが大切です。", exId: "Cuci tangan sebelum dan sesudah memasak itu penting." },
+          { k: "洗う", r: "あらう", m: "mencuci", exJp: "水でよく手を洗ってください。", exId: "Tolong cuci tangan dengan baik menggunakan air." },
+          { k: "中心部", r: "ちゅうしんぶ", m: "bagian dalam; inti; pusat", exJp: "中心部まで火を通します。", exId: "Memasak hingga matang sampai ke bagian dalam." },
+          { k: "予防接種", r: "よぼうせっしゅ", m: "vaksinasi", exJp: "インフルエンザの予防接種を受けます。", exId: "Saya menerima vaksinasi influenza." },
+          { k: "発熱", r: "はつねつ", m: "demam", exJp: "急な発熱がありました。", exId: "Terjadi demam mendadak." },
+          { k: "全身", r: "ぜんしん", m: "seluruh badan", exJp: "全身がだるくて動けません。", exId: "Seluruh badan terasa lemas sehingga tidak bisa bergerak." },
+          { k: "関節痛", r: "かんせつつう", m: "sakit pada persendian; nyeri sendi", exJp: "熱と関節痛があります。", exId: "Mengalami demam dan nyeri sendi." },
+          { k: "痛み", r: "いたみ", m: "sakit", exJp: "のどの痛みが強いです。", exId: "Rasa sakit di tenggorokan cukup kuat." },
+          { k: "気持ち", r: "きもち", m: "sikap; perasaan", exJp: "予防する気持ちが大切です。", exId: "Sikap untuk mencegah itu penting." },
+          { k: "大切（な）", r: "たいせつ（な）", m: "penting", exJp: "健康管理はとても大切です。", exId: "Menjaga kesehatan sangat penting." },
+          { k: "外出先", r: "がいしゅつさき", m: "tempat yang dikunjungi saat keluar rumah", exJp: "外出先でも手洗いをします。", exId: "Mencuci tangan juga di tempat yang dikunjungi saat keluar rumah." },
+          { k: "帰宅する", r: "きたくする", m: "pulang ke rumah", exJp: "帰宅したらすぐにうがいをします。", exId: "Begitu pulang ke rumah, langsung berkumur." },
+          { k: "流行する", r: "りゅうこうする", m: "mewabah", exJp: "冬はインフルエンザが流行します。", exId: "Pada musim dingin, influenza mewabah." },
+          { k: "受ける", r: "うける", m: "menerima", exJp: "病院で予防接種を受けました。", exId: "Saya sudah menerima vaksinasi di rumah sakit." },
+          { k: "予約", r: "よやく", m: "memesan", exJp: "電話で病院の予約をします。", exId: "Memesan jadwal rumah sakit melalui telepon." },
+          { k: "受付中", r: "うけつけちゅう", m: "sedang menerima; melayani", exJp: "ただいま予防接種の予約を受付中です。", exId: "Saat ini sedang menerima pemesanan vaksinasi." }
+        ]
+      },
+      "a2_2_15": {
+        title: "Irodori A2-2 • Bab 15",
+        subtitle: "Tingkat Dasar 2 • Hemat Energi & Pemilahan Sampah",
+        items: [
+          { k: "消す", r: "けす", m: "mematikan (cth: mematikan lampu)", exJp: "部屋を出るときは電気を消します。", exId: "Mematikan lampu saat keluar ruangan." },
+          { k: "忘れずに", r: "わすれずに", m: "jangan lupa (untuk) ~", exJp: "エアコンを忘れずに消してください。", exId: "Jangan lupa mematikan AC." },
+          { k: "実施中", r: "じっしちゅう", m: "sedang berlangsung", exJp: "ただいま節電を実施中です。", exId: "Saat ini penghematan listrik sedang berlangsung." },
+          { k: "軽装", r: "けいそう", m: "pakaian ringan dan tipis", exJp: "夏は軽装で仕事をします。", exId: "Pada musim panas bekerja dengan pakaian ringan dan tipis." },
+          { k: "設定", r: "せってい", m: "pengaturan; setelan", exJp: "エアコンの温度設定を確認します。", exId: "Mengecek pengaturan suhu AC." },
+          { k: "ご理解とご協力のほど、よろしくお願いします", r: "ごりかいとごきょうりょくのほど、よろしくおねがいします", m: "ungkapan sopan mohon pengertian dan kerja sama", exJp: "節電にご理解とご協力のほど、よろしくお願いします。", exId: "Mohon pengertian dan kerja sama Anda untuk penghematan listrik." },
+          { k: "節電", r: "せつでん", m: "penghematan listrik", exJp: "夏と冬は節電に協力します。", exId: "Bekerja sama dalam penghematan listrik di musim panas dan dingin." },
+          { k: "両面印刷", r: "りょうめんいんさつ", m: "pencetakan dua sisi", exJp: "紙を減らすために両面印刷をします。", exId: "Melakukan pencetakan dua sisi untuk mengurangi kertas." },
+          { k: "有料化", r: "ゆうりょうか", m: "dikenakan biaya; berbayar", exJp: "レジ袋が有料化されました。", exId: "Kantong plastik belanja telah dikenakan biaya." },
+          { k: "持参", r: "じさん", m: "membawa", exJp: "マイバッグの持参をお願いします。", exId: "Mohon membawa tas belanja sendiri." },
+          { k: "環境", r: "かんきょう", m: "lingkungan", exJp: "環境にやさしい生活を心がけます。", exId: "Berusaha menjalani hidup yang ramah lingkungan." },
+          { k: "節電する", r: "せつでんする", m: "menghemat listrik", exJp: "使わない部屋の電気を消して節電します。", exId: "Menghemat listrik dengan mematikan lampu ruangan yang tidak dipakai." },
+          { k: "節水する", r: "せっすいする", m: "menghemat air", exJp: "歯をみがくときは水を止めて節水します。", exId: "Menghemat air dengan mematikan keran saat menggosok gigi." },
+          { k: "紙", r: "かみ", m: "kertas", exJp: "不要な紙はリサイクルに出します。", exId: "Kertas yang tidak perlu dibuang ke daur ulang." },
+          { k: "節約する", r: "せつやくする", m: "menghemat; melakukan penghematan", exJp: "電気や水を節約します。", exId: "Menghemat listrik dan air." },
+          { k: "分別する", r: "ぶんべつする", m: "memilah", exJp: "ごみはルールどおりに分別します。", exId: "Sampah dipilah sesuai aturan." },
+          { k: "減らす", r: "へらす", m: "mengurangi", exJp: "プラスチックごみを減らします。", exId: "Mengurangi sampah plastik." },
+          { k: "設定温度", r: "せっていおんど", m: "pengaturan / setelan temperatur", exJp: "冷房の設定温度は28度です。", exId: "Setelan temperatur pendingin ruangan adalah 28 derajat." },
+          { k: "下げる", r: "さげる", m: "menurunkan", exJp: "暖房の設定温度を少し下げます。", exId: "Menurunkan sedikit pengaturan suhu pemanas ruangan." },
+          { k: "缶", r: "かん", m: "kaleng", exJp: "空き缶は中を洗って出します。", exId: "Kaleng kosong dibuang setelah bagian dalamnya dicuci." },
+          { k: "出す", r: "だす", m: "mengalirkan (air); membuka (keran)", exJp: "水を出したままにしないでください。", exId: "Jangan membiarkan air terus mengalir." },
+          { k: "洗剤", r: "せんざい", m: "deterjen; sabun pembersih", exJp: "洗剤を使いすぎないようにします。", exId: "Berusaha agar tidak memakai deterjen terlalu banyak." },
+          { k: "止める", r: "とめる", m: "mematikan (air); menutup (keran)", exJp: "こまめに水を止めます。", exId: "Rajin mematikan keran air." },
+          { k: "持ち歩く", r: "もちあるく", m: "membawa", exJp: "いつもマイボトルを持ち歩いています。", exId: "Saya selalu membawa botol minum sendiri." },
+          { k: "資源", r: "しげん", m: "dapat didaur ulang", exJp: "紙やびんは大切な資源です。", exId: "Kertas dan botol adalah sumber daya yang dapat didaur ulang." },
+          { k: "分け方", r: "わけかた", m: "cara memilah / memisahkan", exJp: "ごみの分け方を市役所で確認します。", exId: "Mengecek cara memilah sampah di balai kota." },
+          { k: "出し方", r: "だしかた", m: "cara membuang", exJp: "資源ごみの出し方を覚えます。", exId: "Mengingat cara membuang sampah daur ulang." },
+          { k: "集積所", r: "しゅうせきじょ", m: "titik pengumpulan", exJp: "朝8時までに集積所にごみを出します。", exId: "Membuang sampah ke titik pengumpulan sebelum jam 8 pagi." },
+          { k: "収集日", r: "しゅうしゅうび", m: "hari pengumpulan", exJp: "可燃ごみの収集日は火曜日と金曜日です。", exId: "Hari pengumpulan sampah yang dapat dibakar adalah Selasa dan Jumat." },
+          { k: "資源ごみ", r: "しげんごみ", m: "sampah yang dapat didaur ulang", exJp: "ペットボトルは資源ごみです。", exId: "Botol plastik PET adalah sampah yang dapat didaur ulang." },
+          { k: "〜種類", r: "〜しゅるい", m: "~ jenis", exJp: "ごみは5種類に分けます。", exId: "Sampah dibagi menjadi 5 jenis." },
+          { k: "分ける", r: "わける", m: "memilah; membagi", exJp: "燃えるごみと燃えないごみに分けます。", exId: "Membagi menjadi sampah yang dapat dibakar dan tidak dapat dibakar." },
+          { k: "新聞", r: "しんぶん", m: "koran", exJp: "古い新聞はひもでしばります。", exId: "Koran lama diikat dengan tali." },
+          { k: "雑誌", r: "ざっし", m: "majalah", exJp: "読み終わった雑誌を資源ごみに出します。", exId: "Membuang majalah yang sudah selesai dibaca ke sampah daur ulang." },
+          { k: "中身", r: "なかみ", m: "isi", exJp: "容器の中身を空にしてください。", exId: "Tolong kosongkan isi wadahnya." },
+          { k: "紙パック", r: "かみパック", m: "kemasan minuman karton", exJp: "紙パックは洗って乾かします。", exId: "Kemasan minuman karton dicuci lalu dikeringkan." },
+          { k: "切り開く", r: "きりひらく", m: "memotong terbuka", exJp: "牛乳パックをはさみで切り開きます。", exId: "Memotong terbuka karton susu dengan gunting." },
+          { k: "食品トレイ", r: "しょくひんトレイ", m: "nampan makanan", exJp: "白い食品トレイはスーパーの回収箱に入れます。", exId: "Nampan makanan berwarna putih dimasukkan ke kotak pengumpulan supermarket." },
+          { k: "可燃ごみ", r: "かねんごみ", m: "sampah yang dapat dibakar", exJp: "生ごみは可燃ごみとして出します。", exId: "Sampah sisa makanan dibuang sebagai sampah yang dapat dibakar." },
+          { k: "生ごみ", r: "なまごみ", m: "sampah sisa makanan", exJp: "生ごみはよく水を切ってから捨てます。", exId: "Sampah sisa makanan ditiriskan airnya dengan baik sebelum dibuang." },
+          { k: "水を切る", r: "みずをきる", m: "dikeringkan; mengeringkan", exJp: "野菜くずの水を切ります。", exId: "Mengeringkan air dari sisa sayuran." },
+          { k: "布", r: "ぬの", m: "kain", exJp: "油は布に吸わせてから捨てます。", exId: "Minyak diserapkan ke kain sebelum dibuang." },
+          { k: "固める", r: "かためる", m: "dipadatkan", exJp: "古い油は凝固剤で固めます。", exId: "Minyak bekas dipadatkan dengan zat pemadat." },
+          { k: "再生（する）", r: "さいせい（する）", m: "mendaur ulang", exJp: "古紙を再生して新しい紙を作ります。", exId: "Mendaur ulang kertas bekas untuk membuat kertas baru." },
+          { k: "少量", r: "しょうりょう", m: "jumlah kecil", exJp: "少量の油は紙にしみこませます。", exId: "Minyak dalam jumlah kecil diserapkan ke kertas." },
+          { k: "植木", r: "うえき", m: "tanaman", exJp: "庭の植木の手入れをします。", exId: "Merawat tanaman di halaman." },
+          { k: "枝", r: "えだ", m: "cabang", exJp: "切った木の枝は短くします。", exId: "Cabang pohon yang dipotong dipendekkan ukurannya." },
+          { k: "葉", r: "は", m: "daun", exJp: "落ちた葉を袋に集めます。", exId: "Mengumpulkan daun yang gugur ke dalam kantong." },
+          { k: "使い古し", r: "つかいふるし", m: "bekas", exJp: "使い古しのタオルで油をふきます。", exId: "Mengelap minyak dengan handuk bekas." },
+          { k: "凝固剤", r: "ぎょうこざい", m: "zat pemadat (minyak goreng bekas)", exJp: "天ぷら油に凝固剤を入れます。", exId: "Memasukkan zat pemadat ke dalam minyak goreng bekas." },
+          { k: "〜類", r: "〜るい", m: "berjenis ~", exJp: "プラスチック類は分けて出します。", exId: "Sampah berjenis plastik dipilah saat dibuang." },
+          { k: "容器", r: "ようき", m: "wadah", exJp: "弁当の容器を軽く洗います。", exId: "Mencuci ringan wadah kotak bekal." },
+          { k: "発泡スチロール", r: "はっぽうスチロール", m: "styrofoam / gabus sintetis", exJp: "発泡スチロールは小さく割ります。", exId: "Styrofoam dipecah menjadi kecil-kecil." },
+          { k: "不燃ごみ", r: "ふねんごみ", m: "sampah yang tidak dapat dibakar", exJp: "ガラスや金属は不燃ごみです。", exId: "Kaca dan logam adalah sampah yang tidak dapat dibakar." },
+          { k: "割れる", r: "われる", m: "pecah", exJp: "コップが落ちて割れました。", exId: "Gelas jatuh dan pecah." },
+          { k: "包む", r: "つつむ", m: "membungkus", exJp: "割れたガラスは新聞紙で包みます。", exId: "Kaca yang pecah dibungkus dengan kertas koran." },
+          { k: "危険", r: "きけん", m: "berbahaya; bahaya", exJp: "袋に「危険」と書いてください。", exId: "Tolong tulis 'Berbahaya' pada kantongnya." },
+          { k: "乾電池", r: "かんでんち", m: "baterai kering", exJp: "使い終わった乾電池は別に出します。", exId: "Baterai kering yang sudah habis dibuang secara terpisah." },
+          { k: "刃物", r: "はもの", m: "pisau; benda tajam", exJp: "刃物は厚紙で包んで捨てます。", exId: "Benda tajam dibungkus kardus tebal lalu dibuang." },
+          { k: "陶磁器", r: "とうじき", m: "porselen; keramik", exJp: "割れたお皿などの陶磁器は不燃ごみです。", exId: "Keramik seperti piring pecah adalah sampah yang tidak dapat dibakar." },
+          { k: "電球", r: "でんきゅう", m: "bohlam", exJp: "切れた電球を交換します。", exId: "Mengganti bohlam yang putus." },
+          { k: "アルミ製品", r: "アルミせいひん", m: "benda berbahan aluminium", exJp: "アルミ製品をまとめて出します。", exId: "Mengumpulkan benda berbahan aluminium lalu membuangnya." },
+          { k: "金属", r: "きんぞく", m: "logam", exJp: "金属製のなべは不燃ごみに出します。", exId: "Panci berbahan logam dibuang ke sampah tidak dapat dibakar." },
+          { k: "家電製品", r: "かでんせいひん", m: "peralatan elektronik rumah tangga", exJp: "古い家電製品を処分します。", exId: "Membuang peralatan elektronik rumah tangga yang lama." },
+          { k: "粗大ごみ", r: "そだいごみ", m: "sampah ukuran besar", exJp: "大きい机は粗大ごみになります。", exId: "Meja besar termasuk sampah ukuran besar." },
+          { k: "家具", r: "かぐ", m: "furnitur; mebel; perabot rumah tangga", exJp: "引っ越しで不要な家具を出します。", exId: "Membuang furnitur yang tidak perlu saat pindahan." },
+          { k: "寝具", r: "しんぐ", m: "peralatan untuk tidur", exJp: "古いふとんなどの寝具を捨てます。", exId: "Membuang peralatan tidur seperti futon lama." },
+          { k: "牛乳パック", r: "ぎゅうにゅうパック", m: "karton kemasan susu", exJp: "牛乳パックをリサイクルに出します。", exId: "Membuang karton kemasan susu ke daur ulang." },
+          { k: "使い切る", r: "つかいきる", m: "menghabiskan; habis digunakan", exJp: "スプレー缶は中身を使い切ってください。", exId: "Habiskan isi kaleng semprot sampai tuntas." },
+          { k: "燃える / 燃えるごみ", r: "もえる / もえるごみ", m: "dapat dibakar / sampah yang dapat dibakar", exJp: "紙くずは燃えるごみに出します。", exId: "Sobekan kertas dibuang ke sampah yang dapat dibakar." },
+          { k: "取る", r: "とる", m: "dilepas", exJp: "ペットボトルのキャップとラベルを取ります。", exId: "Tutup dan label botol plastik dilepas." },
+          { k: "出す", r: "だす", m: "membuang (cth: membuang sampah)", exJp: "決まった曜日にごみを出します。", exId: "Membuang sampah pada hari yang telah ditentukan." },
+          { k: "粗大ごみ受付センター", r: "そだいごみうけつけセンター", m: "pusat penerimaan sampah ukuran besar", exJp: "粗大ごみ受付センターに電話します。", exId: "Menelepon pusat penerimaan sampah ukuran besar." },
+          { k: "大きさ", r: "おおきさ", m: "ukuran; besarnya", exJp: "家具の大きさを測ってから申し込みます。", exId: "Mengukur besarnya furnitur sebelum mendaftar." },
+          { k: "貼る", r: "はる", m: "menempel", exJp: "粗大ごみに処理券を貼ります。", exId: "Menempel stiker retribusi pada sampah ukuran besar." }
+        ]
+      },
+      "a2_2_16": {
+        title: "Irodori A2-2 • Bab 16",
+        subtitle: "Tingkat Dasar 2 • Mitigasi Bencana & Evakuasi",
+        items: [
+          { k: "災害", r: "さいがい", m: "bencana", exJp: "自然災害に備えて準備します。", exId: "Bersiap menghadapi bencana alam." },
+          { k: "台風", r: "たいふう", m: "angin topan", exJp: "明日、強い台風が近づきます。", exId: "Besok angin topan kuat akan mendekat." },
+          { k: "地震", r: "じしん", m: "gempa bumi", exJp: "きのうの夜、大きな地震がありました。", exId: "Tadi malam terjadi gempa bumi besar." },
+          { k: "火事", r: "かじ", m: "kebakaran", exJp: "近くで火事が起きました。", exId: "Terjadi kebakaran di dekat sini." },
+          { k: "火災", r: "かさい", m: "kebakaran", exJp: "火災が発生したらすぐ避難します。", exId: "Jika terjadi kebakaran, segera mengungsi." },
+          { k: "大雪", r: "おおゆき", m: "salju lebat", exJp: "大雪で電車が止まりました。", exId: "Kereta berhenti karena salju lebat." },
+          { k: "津波", r: "つなみ", m: "tsunami", exJp: "地震のあとは津波に注意してください。", exId: "Setelah gempa bumi, harap waspada terhadap tsunami." },
+          { k: "起こる", r: "おこる", m: "terjadi (cth: terjadi gempa bumi)", exJp: "いつ地震が起こるかわかりません。", exId: "Tidak tahu kapan gempa bumi akan terjadi." },
+          { k: "揺れる", r: "ゆれる", m: "bergetar; bergoncang", exJp: "建物が大きく揺れました。", exId: "Bangunan bergoncang hebat." },
+          { k: "火事になる", r: "かじになる", m: "berubah menjadi kebakaran", exJp: "ストーブの火がカーテンに燃え移って火事になります。", exId: "Api pemanas menyambar tirai dan berubah menjadi kebakaran." },
+          { k: "火が出る", r: "ひがでる", m: "terbakar", exJp: "台所から火が出ました。", exId: "Api muncul / terbakar dari dapur." },
+          { k: "積もる", r: "つもる", m: "menumpuk (cth: salju menumpuk)", exJp: "道路に雪がたくさん積もりました。", exId: "Salju menumpuk banyak di jalan." },
+          { k: "緊急速報", r: "きんきゅうそくほう", m: "laporan darurat", exJp: "スマホに緊急速報が届きました。", exId: "Laporan darurat masuk ke ponsel." },
+          { k: "避難する", r: "ひなんする", m: "mengungsi; evakuasi", exJp: "安全な場所に避難してください。", exId: "Silakan mengungsi ke tempat yang aman." },
+          { k: "倒れる", r: "たおれる", m: "jatuh", exJp: "地震で本棚が倒れました。", exId: "Rak buku jatuh roboh karena gempa." },
+          { k: "離れる", r: "はなれる", m: "menjauh", exJp: "窓ガラスから離れてください。", exId: "Silakan menjauh dari kaca jendela." },
+          { k: "近づく", r: "ちかづく", m: "mendekati", exJp: "海や川には近づかないでください。", exId: "Jangan mendekati laut atau sungai." },
+          { k: "隠れる", r: "かくれる", m: "berlindung; bersembunyi", exJp: "机の下に隠れて頭を守ります。", exId: "Berlindung di bawah meja untuk melindungi kepala." },
+          { k: "落ち着く", r: "おちつく", m: "tenang", exJp: "あわてないで落ち着いて行動します。", exId: "Jangan panik dan bertindaklah dengan tenang." },
+          { k: "行動する", r: "こうどうする", m: "bertindak", exJp: "指示を聞いて安全に行動します。", exId: "Mendengar instruksi dan bertindak dengan aman." },
+          { k: "出る", r: "でる", m: "keluar; pergi ke luar", exJp: "揺れがおさまってから外に出ます。", exId: "Keluar ruangan setelah goncangan reda." },
+          { k: "最新", r: "さいしん", m: "terbaru", exJp: "テレビやラジオで最新の情報を確認します。", exId: "Mengecek informasi terbaru melalui TV atau radio." },
+          { k: "確認する", r: "かくにんする", m: "mengecek", exJp: "避難場所を事前に確認しておきます。", exId: "Mengecek tempat evakuasi terlebih dahulu." },
+          { k: "海岸", r: "かいがん", m: "pantai; pesisir", exJp: "海岸の近くにいる人は高台へ逃げてください。", exId: "Orang yang berada di dekat pantai harap lari ke tempat tinggi." },
+          { k: "上陸する", r: "じょうりくする", m: "mencapai daratan", exJp: "台風が明日朝に上陸する見込みです。", exId: "Angin topan diperkirakan mencapai daratan besok pagi." },
+          { k: "非常に", r: "ひじょうに", m: "sangat", exJp: "非常に強い風が吹いています。", exId: "Angin yang sangat kencang sedang bertiup." },
+          { k: "激しい", r: "はげしい", m: "kuat", exJp: "激しい雨が降っています。", exId: "Hujan lebat yang kuat sedang turun." },
+          { k: "様子", r: "ようす", m: "kondisi; keadaan", exJp: "川の様子を見に行かないでください。", exId: "Jangan pergi melihat kondisi sungai." },
+          { k: "絶対に", r: "ぜったいに", m: "apapun yang terjadi", exJp: "外は危険なので絶対に出ないでください。", exId: "Di luar berbahaya, jadi apa pun yang terjadi jangan keluar." },
+          { k: "安全（な）", r: "あんぜん（な）", m: "aman", exJp: "安全な場所に移動します。", exId: "Berpindah ke tempat yang aman." },
+          { k: "〜から〜にかけて", r: "〜から〜にかけて", m: "dari ~ sampai ~", exJp: "今夜から明日にかけて大雨が降ります。", exId: "Dari malam ini sampai besok akan turun hujan lebat." },
+          { k: "関東（地方）", r: "かんとう（ちほう）", m: "wilayah Kanto", exJp: "関東地方で強い地震がありました。", exId: "Terjadi gempa kuat di wilayah Kanto." },
+          { k: "見込み", r: "みこみ", m: "diperkirakan; perkiraan", exJp: "夜には雨がやむ見込みです。", exId: "Hujan diperkirakan berhenti pada malam hari." },
+          { k: "伊豆諸島", r: "いずしょとう", m: "Kepulauan Izu", exJp: "伊豆諸島では高波に注意してください。", exId: "Di Kepulauan Izu harap waspada terhadap gelombang tinggi." },
+          { k: "東海", r: "とうかい", m: "wilayah Tokai", exJp: "東海地方に台風が近づいています。", exId: "Angin topan sedang mendekati wilayah Tokai." },
+          { k: "局地的に", r: "きょくちてきに", m: "di daerah tertentu", exJp: "局地的に激しい雨が降るでしょう。", exId: "Hujan lebat akan turun di daerah tertentu." },
+          { k: "係員", r: "かかりいん", m: "petugas", exJp: "駅の係員の指示に従ってください。", exId: "Patuhilah instruksi petugas stasiun." },
+          { k: "指示", r: "しじ", m: "instruksi", exJp: "先生の指示を聞いて避難します。", exId: "Mengungsi setelah mendengar instruksi guru." },
+          { k: "従う", r: "したがう", m: "mematuhi (cth: mematuhi instruksi)", exJp: "スタッフの指示に従って行動します。", exId: "Bertindak mematuhi instruksi staf." },
+          { k: "年寄り／お年寄り", r: "としより／おとしより", m: "lansia", exJp: "お年寄りを優先して避難させます。", exId: "Mengutamakan lansia untuk dievakuasi." },
+          { k: "優先", r: "ゆうせん", m: "diutamakan; diprioritaskan", exJp: "けが人や子どもを優先します。", exId: "Memprioritaskan orang terluka dan anak-anak." },
+          { k: "揺れ", r: "ゆれ", m: "getaran; goncangan", exJp: "大きな揺れを感じたら机の下に入ります。", exId: "Jika merasakan goncangan besar, masuklah ke bawah meja." },
+          { k: "警戒する", r: "けいかいする", m: "mewaspadai", exJp: "土砂災害を警戒してください。", exId: "Harap mewaspadai bencana tanah longsor." },
+          { k: "守る", r: "まもる", m: "melindungi (cth: melindungi diri)", exJp: "かばんなどで頭を守ります。", exId: "Melindungi kepala dengan tas dan sebagainya." },
+          { k: "家具", r: "かぐ", m: "furnitur; mebel", exJp: "家具が倒れないように固定します。", exId: "Mengencangkan furnitur agar tidak jatuh roboh." },
+          { k: "震源", r: "しんげん", m: "pusat gempa", exJp: "今回の地震の震源は海底です。", exId: "Pusat gempa kali ini berada di dasar laut." },
+          { k: "海底", r: "かいてい", m: "dasar laut", exJp: "海底で大きな地震が発生しました。", exId: "Terjadi gempa bumi besar di dasar laut." },
+          { k: "〜のおそれがある", r: "〜のおそれがある", m: "dikhawatirkan adanya ~", exJp: "津波のおそれがあります。", exId: "Dikhawatirkan adanya tsunami." },
+          { k: "緊急地震速報", r: "きんきゅうじしんそくほう", m: "peringatan dini gempa bumi", exJp: "緊急地震速報の音が鳴りました。", exId: "Bunyi peringatan dini gempa bumi berdering." },
+          { k: "滋賀", r: "しが", m: "Shiga", exJp: "滋賀県で震度4の揺れがありました。", exId: "Terjadi getaran intensitas 4 di Prefektur Shiga." },
+          { k: "兵庫", r: "ひょうご", m: "Hyogo", exJp: "兵庫県に大雨警報が出ています。", exId: "Peringatan hujan lebat dikeluarkan untuk Prefektur Hyogo." },
+          { k: "福井", r: "ふくい", m: "Fukui", exJp: "福井県では大雪に警戒してください。", exId: "Di Prefektur Fukui harap waspada terhadap salju lebat." },
+          { k: "三重", r: "みえ", m: "Mie", exJp: "三重県の海岸に注意報が出ています。", exId: "Peringatan dini dikeluarkan untuk pesisir Prefektur Mie." },
+          { k: "和歌山", r: "わかやま", m: "Wakayama", exJp: "和歌山県沖が震源でした。", exId: "Pusat gempanya berada di lepas pantai Prefektur Wakayama." },
+          { k: "香川", r: "かがわ", m: "Kagawa", exJp: "香川県でも揺れを感じました。", exId: "Getaran juga terasa di Prefektur Kagawa." },
+          { k: "近畿地方", r: "きんきちほう", m: "wilayah Kinki", exJp: "近畿地方の広い範囲で揺れました。", exId: "Getaran terjadi di area luas wilayah Kinki." },
+          { k: "感じる", r: "かんじる", m: "merasakan", exJp: "少し揺れを感じました。", exId: "Saya merasakan sedikit getaran." },
+          { k: "防災訓練", r: "ぼうさいくんれん", m: "latihan mitigasi bencana", exJp: "地域の防災訓練に参加します。", exId: "Berpartisipasi dalam latihan mitigasi bencana lingkungan." },
+          { k: "避難訓練", r: "ひなんくんれん", m: "latihan evakuasi", exJp: "会社で避難訓練を行いました。", exId: "Mengadakan latihan evakuasi di perusahaan." },
+          { k: "防災頭巾", r: "ぼうさいずきん", m: "tudung pelindung kepala saat bencana", exJp: "防災頭巾をかぶって避難します。", exId: "Mengungsi sambil memakai tudung pelindung kepala saat bencana." },
+          { k: "開ける", r: "あける", m: "membuka", exJp: "出口のドアを開けておきます。", exId: "Membuka pintu keluar agar tetap terbuka." },
+          { k: "火", r: "ひ", m: "api", exJp: "ガスコンロの火を消します。", exId: "Mematikan api kompor gas." },
+          { k: "消す", r: "けす", m: "memadamkan; mematikan (cth: memadamkan api)", exJp: "水や消火器で火を消します。", exId: "Memadamkan api dengan air atau alat pemadam api." },
+          { k: "消火する", r: "しょうかする", m: "memadamkan api", exJp: "火が小さいうちに消火します。", exId: "Memadamkan api selagi masih kecil." },
+          { k: "消防署", r: "しょうぼうしょ", m: "pemadam kebakaran", exJp: "すぐに消防署に通報します。", exId: "Segera melapor ke pemadam kebakaran." },
+          { k: "〜番", r: "〜ばん", m: "nomor (cth: 119 untuk pemadam kebakaran)", exJp: "火事のときは119番に電話します。", exId: "Saat kebakaran, menelepon ke nomor 119." },
+          { k: "集まる", r: "あつまる", m: "berkumpul", exJp: "グラウンドに全員集まります。", exId: "Semua orang berkumpul di lapangan." },
+          { k: "並ぶ", r: "ならぶ", m: "berbaris", exJp: "クラスごとに一列に並びます。", exId: "Berbaris satu baris per kelas." },
+          { k: "点呼する", r: "てんこする", m: "mengabsen", exJp: "全員いるかどうか点呼します。", exId: "Mengabsen apakah semua orang hadir." },
+          { k: "報告する", r: "ほうこくする", m: "melaporkan", exJp: "リーダーに人数を報告します。", exId: "Melaporkan jumlah orang kepada pemimpin." },
+          { k: "知らせる", r: "しらせる", m: "menginformasikan", exJp: "大きな声で「火事だ」と知らせます。", exId: "Menginformasikan dengan suara keras 'Kebakaran!'." },
+          { k: "姿勢", r: "しせい", m: "postur / posisi tubuh", exJp: "煙を吸わないように姿勢を低くします。", exId: "Merendahkan posisi tubuh agar tidak menghirup asap." },
+          { k: "低くする", r: "ひくくする", m: "merendahkan", exJp: "腰を曲げて姿勢を低くします。", exId: "Membungkukkan pinggang untuk merendahkan postur." },
+          { k: "口に当てる", r: "くちにあてる", m: "menutupi bagian mulut", exJp: "ハンカチを口に当てて逃げます。", exId: "Melarikan diri sambil menutupi bagian mulut dengan saputangan." },
+          { k: "火災報知器", r: "かさいほうちき", m: "alarm kebakaran", exJp: "火災報知器のベルが鳴っています。", exId: "Bel alarm kebakaran sedang berbunyi." },
+          { k: "鳴る", r: "なる", m: "berbunyi; berdering", exJp: "非常ベルが鳴ったら外へ出ます。", exId: "Jika bel darurat berbunyi, keluarlah." },
+          { k: "震度", r: "しんど", m: "intensitas seismik gempa", exJp: "東京で震度5弱を観測しました。", exId: "Tercatat intensitas seismik 5 lemah di Tokyo." },
+          { k: "おさまる", r: "おさまる", m: "reda; berhenti (cth: getaran berhenti)", exJp: "揺れがおさまるまで動かないでください。", exId: "Jangan bergerak sampai getaran berhenti." },
+          { k: "避難", r: "ひなん", m: "evakuasi", exJp: "避難のときはエレベーターを使いません。", exId: "Saat evakuasi tidak menggunakan lift." },
+          { k: "開始する", r: "かいしする", m: "mulai", exJp: "ただいまから避難訓練を開始します。", exId: "Latihan evakuasi dimulai sekarang." },
+          { k: "中庭", r: "なかにわ", m: "taman gedung", exJp: "建物の外の中庭に避難します。", exId: "Mengungsi ke taman gedung di luar bangunan." },
+          { k: "〜ごと", r: "〜ごと", m: "tiap ~ (cth: tiap tim)", exJp: "チームごとに人数を確認します。", exId: "Mengecek jumlah orang tiap tim." },
+          { k: "初期消火", r: "しょきしょうか", m: "memadamkan api pada tahap awal", exJp: "初期消火の方法を練習します。", exId: "Berlatih cara memadamkan api pada tahap awal." },
+          { k: "消火器", r: "しょうかき", m: "alat pemadam api", exJp: "廊下に消火器が置いてあります。", exId: "Alat pemadam api diletakkan di lorong." },
+          { k: "逃げ遅れる", r: "にげおくれる", m: "terlambat evakuasi", exJp: "逃げ遅れた人がいないか確認します。", exId: "Memastikan apakah ada orang yang terlambat evakuasi." },
+          { k: "一つ一つ", r: "ひとつひとつ", m: "satu per satu", exJp: "部屋を一つ一つ見て回ります。", exId: "Berkeliling memeriksa ruangan satu per satu." },
+          { k: "見て回る", r: "みてまわる", m: "berkeliling memeriksa", exJp: "係員が建物の中を見て回ります。", exId: "Petugas berkeliling memeriksa bagian dalam gedung." },
+          { k: "煙体験", r: "けむりたいけん", m: "simulasi kondisi berasap", exJp: "防災館で煙体験をしました。", exId: "Melakukan simulasi kondisi berasap di pusat edukasi bencana." },
+          { k: "煙", r: "けむり", m: "asap", exJp: "部屋の中に白い煙が充満しています。", exId: "Asap putih memenuhi bagian dalam ruangan." },
+          { k: "充満する", r: "じゅうまんする", m: "terisi", exJp: "廊下に煙が充満していて前が見えません。", exId: "Lorong terisi asap sehingga depan tidak terlihat." },
+          { k: "逃げる", r: "にげる", m: "melarikan diri", exJp: "壁に沿って出口へ逃げます。", exId: "Melarikan diri menuju pintu keluar menyusuri dinding." },
+          { k: "進む", r: "すすむ", m: "maju", exJp: "姿勢を低くして前へ進みます。", exId: "Maju ke depan dengan merendahkan postur." },
+          { k: "注意点", r: "ちゅういてん", m: "hal yang perlu diperhatikan", exJp: "避難するときの注意点を説明します。", exId: "Menjelaskan hal-hal yang perlu diperhatikan saat evakuasi." },
+          { k: "吸う", r: "すう", m: "mengisap (cth: mengisap asap)", exJp: "煙を吸うと危険です。", exId: "Mengisap asap sangat berbahaya." },
+          { k: "声", r: "こえ", m: "suara; panggil", exJp: "お互いに声をかけながら避難します。", exId: "Mengungsi sambil saling bersuara memanggil." },
+          { k: "声をかけ合う", r: "こえをかけあう", m: "saling berbicara satu sama lain; saling memanggil satu sama lain", exJp: "周りの人と声をかけ合って逃げます。", exId: "Melarikan diri sambil saling memanggil dengan orang sekitar." },
+          { k: "床", r: "ゆか", m: "lantai", exJp: "床の近くにきれいな空気が残っています。", exId: "Udara bersih masih tersisa di dekat lantai." },
+          { k: "安全ピン", r: "あんぜんピン", m: "pin pengaman", exJp: "最初に消火器の安全ピンを抜きます。", exId: "Pertama-tama tarik pin pengaman alat pemadam api." },
+          { k: "抜く", r: "ぬく", m: "menarik; melepas", exJp: "上のピンを強く抜いてください。", exId: "Tarik lepas pin bagian atas dengan kuat." },
+          { k: "先", r: "さき", m: "ujung", exJp: "ホースの先を火の方に向けます。", exId: "Arahkan ujung selang ke arah api." },
+          { k: "向ける", r: "むける", m: "menghadap; mengarahkan", exJp: "ノズルを火の元にむけます。", exId: "Mengarahkan nosel ke sumber api." },
+          { k: "途中", r: "とちゅう", m: "tengah", exJp: "ホースの途中を持たないでください。", exId: "Jangan memegang bagian tengah selang." },
+          { k: "握る", r: "にぎる", m: "menggenggam", exJp: "レバーを強く握ると粉が出ます。", exId: "Jika menggenggam tuas dengan kuat, serbuk akan keluar." },
+          { k: "噴射する", r: "ふんしゃする", m: "menyemprotkan", exJp: "火に向かって消火剤を噴射します。", exId: "Menyemprotkan bahan pemadam ke arah api." },
+          { k: "左右", r: "さゆう", m: "kiri dan kanan", exJp: "ほうきで掃くように左右に動かします。", exId: "Gerakkan ke kiri dan kanan seperti menyapu." },
+          { k: "狙う", r: "ねらう", m: "membidik; mengarahkan", exJp: "炎の上ではなく火の元を狙います。", exId: "Membidik sumber api, bukan bagian atas nyala api." },
+          { k: "消える", r: "きえる", m: "padam", exJp: "火が完全に消えたか確認します。", exId: "Memastikan apakah api sudah padam sepenuhnya." },
+          { k: "〜秒", r: "〜びょう", m: "~ detik (cth: 20 detik)", exJp: "消火器の噴射時間は約15秒です。", exId: "Waktu semprot alat pemadam api sekitar 15 detik." },
+          { k: "感じる", r: "かんじる", m: "merasa; merasakan", exJp: "危険を感じたらすぐ逃げてください。", exId: "Jika merasa bahaya, segera lari." },
+          { k: "落ちる", r: "おちる", m: "jatuh; roboh", exJp: "上から物が落ちてくるかもしれません。", exId: "Benda mungkin jatuh dari atas." },
+          { k: "ゆがむ", r: "ゆがむ", m: "miring (gedung; bangunan); melengkung", exJp: "地震でドアがゆがんで開きません。", exId: "Pintu melengkung akibat gempa sehingga tidak bisa dibuka." },
+          { k: "無理をする", r: "むりをする", m: "memaksakan diri", exJp: "無理をして火を消そうとしないでください。", exId: "Jangan memaksakan diri untuk memadamkan api." },
+          { k: "〜必要がある／ない", r: "〜ひつようがある／ない", m: "perlu / tidak perlu untuk ~", exJp: "あわてて外へ飛び出す必要はありません。", exId: "Tidak perlu terburu-buru berlari keluar." },
+          { k: "天井", r: "てんじょう", m: "atap; langit-langit; plafon", exJp: "火が天井まで届いたらすぐ逃げます。", exId: "Jika api sudah mencapai langit-langit, segera lari." },
+          { k: "届く", r: "とどく", m: "sampai; mencapai", exJp: "天井に火が届く前に避難します。", exId: "Mengungsi sebelum api mencapai plafon." },
+          { k: "危ない", r: "あぶない", m: "berbahaya", exJp: "ブロック塀の近くは危ないです。", exId: "Dekat tembok batako sangat berbahaya." },
+          { k: "町中", r: "まちなか", m: "di jalan; di kota", exJp: "町中で地震にあったら頭を守ります。", exId: "Jika mengalami gempa di jalan kota, lindungi kepala." },
+          { k: "屋外", r: "おくがい", m: "di luar ruangan", exJp: "屋外の広い場所に避難します。", exId: "Mengungsi ke tempat luas di luar ruangan." },
+          { k: "影響", r: "えいきょう", m: "dampak", exJp: "台風の影響で電車が遅れています。", exId: "Kereta terlambat akibat dampak angin topan." },
+          { k: "断水する", r: "だんすいする", m: "pemadaman air", exJp: "地震のあと、地域で断水しています。", exId: "Setelah gempa, terjadi pemadaman air di wilayah ini." },
+          { k: "止まる", r: "とまる", m: "berhenti (cth: air berhenti / air tidak keluar)", exJp: "水道が止まって水が出ません。", exId: "Saluran air berhenti sehingga air tidak keluar." },
+          { k: "停電する", r: "ていでんする", m: "pemadaman listrik", exJp: "台風で停電して電気がつきません。", exId: "Terjadi pemadaman listrik karena topan sehingga lampu tidak menyala." },
+          { k: "電気", r: "でんき", m: "listrik; lampu", exJp: "停電したら懐中電灯を使います。", exId: "Jika listrik padam, gunakan senter." },
+          { k: "通行止め", r: "つうこうどめ", m: "jalan tertutup", exJp: "大雪で高速道路が通行止めです。", exId: "Jalan tol tertutup karena salju lebat." },
+          { k: "避難所", r: "ひなんじょ", m: "tempat evakuasi", exJp: "近くの小学校が避難所になっています。", exId: "Sekolah dasar terdekat menjadi tempat evakuasi." },
+          { k: "給水車", r: "きゅうすいしゃ", m: "truk tangki air", exJp: "公園に給水車が来ています。", exId: "Truk tangki air telah datang ke taman." },
+          { k: "炊き出し", r: "たきだし", m: "distribusi makanan darurat; dapur umum", exJp: "避難所で温かい炊き出しをもらいました。", exId: "Mendapatkan makanan hangat dari dapur umum di tempat evakuasi." },
+          { k: "必要（な）", r: "ひつよう（な）", m: "diperlukan", exJp: "生活に必要なものを準備します。", exId: "Menyiapkan barang-barang yang diperlukan untuk hidup." },
+          { k: "水", r: "みず", m: "air", exJp: "飲み水を3日分用意しておきます。", exId: "Menyiapkan air minum untuk persediaan 3 hari." },
+          { k: "非常食", r: "ひじょうしょく", m: "makanan darurat", exJp: "リュックに非常食を入れておきます。", exId: "Memasukkan makanan darurat ke dalam ransel." },
+          { k: "懐中電灯", r: "かいちゅうでんとう", m: "senter", exJp: "暗いので懐中電灯をつけます。", exId: "Menyalakan senter karena gelap." },
+          { k: "毛布", r: "もうふ", m: "selimut", exJp: "避難所で毛布を借りました。", exId: "Meminjam selimut di tempat evakuasi." },
+          { k: "寝袋", r: "ねぶくろ", m: "kantong tidur", exJp: "寒いときは寝袋を使って寝ます。", exId: "Saat dingin, tidur menggunakan kantong tidur." },
+          { k: "充電（する）", r: "じゅうでん（する）", m: "mengecas; mengisi daya", exJp: "スマホを充電しておきます。", exId: "Mengisi daya ponsel terlebih dahulu." },
+          { k: "小学校", r: "しょうがっこう", m: "sekolah dasar (SD)", exJp: "小学校の体育館に避難します。", exId: "Mengungsi ke gedung olahraga sekolah dasar." },
+          { k: "総合福祉センター", r: "そうごうふくしセンター", m: "pusat kesejahteraan sosial", exJp: "総合福祉センターで給水を行います。", exId: "Distribusi air dilakukan di pusat kesejahteraan sosial." },
+          { k: "今回", r: "こんかい", m: "kali ini", exJp: "今回の地震はとても大きかったです。", exId: "Gempa bumi kali ini sangat besar." },
+          { k: "一人暮らし", r: "ひとりぐらし", m: "hidup; tinggal sendiri", exJp: "一人暮らしなので自分で備えます。", exId: "Karena tinggal sendiri, saya bersiap sendiri." },
+          { k: "戻る", r: "もどる", m: "kembali", exJp: "安全が確認されたら家に戻ります。", exId: "Jika keamanan sudah dipastikan, kembali ke rumah." },
+          { k: "早め", r: "はやめ", m: "lebih awal", exJp: "暗くなる前に早めに避難します。", exId: "Mengungsi lebih awal sebelum hari menjadi gelap." },
+          { k: "続く", r: "つづく", m: "berlanjut", exJp: "断水が3日間続きました。", exId: "Pemadaman air berlanjut selama 3 hari." },
+          { k: "容器", r: "ようき", m: "wadah", exJp: "水を入れる容器を持って行きます。", exId: "Membawa wadah untuk mengisi air." },
+          { k: "仮設", r: "かせつ", m: "sementara", exJp: "公園に仮設トイレが設置されました。", exId: "Toilet sementara telah dipasang di taman." },
+          { k: "力", r: "ちから", m: "tenaga; kekuatan", exJp: "みんなで力を合わせて助け合います。", exId: "Semua orang menyatukan tenaga untuk saling membantu." },
+          { k: "持ち出す", r: "もちだす", m: "membawa keluar", exJp: "避難するときにリュックを持ち出します。", exId: "Membawa keluar ransel saat mengungsi." },
+          { k: "賞味期限", r: "しょうみきげん", m: "masa kedaluwarsa untuk dikonsumsi", exJp: "非常食の賞味期限をチェックします。", exId: "Mengecek masa kedaluwarsa makanan darurat." },
+          { k: "使用期限", r: "しようきげん", m: "masa kedaluwarsa untuk dipakai", exJp: "乾電池の使用期限を確認します。", exId: "Mengecek masa kedaluwarsa pemakaian baterai kering." },
+          { k: "切れる", r: "きれる", m: "habis; sudah lewat (cth: sudah lewat masa kedaluwarsa / baterainya habis)", exJp: "懐中電灯の電池が切れました。", exId: "Baterai senter sudah habis." },
+          { k: "貴重品", r: "きちょうひん", m: "barang berharga", exJp: "貴重品はいつも身につけておきます。", exId: "Barang berharga selalu dibawa melekat di badan." },
+          { k: "電灯", r: "でんとう", m: "lampu listrik", exJp: "部屋の電灯が消えました。", exId: "Lampu listrik ruangan padam." },
+          { k: "携帯ラジオ", r: "けいたいラジオ", m: "radio portabel", exJp: "携帯ラジオでニュースを聞きます。", exId: "Mendengarkan berita melalui radio portabel." },
+          { k: "非常持ち出し品", r: "ひじょうもちだしひん", m: "barang yang harus dibawa dalam keadaan darurat", exJp: "玄関に非常持ち出し品を置いています。", exId: "Meletakkan tas barang darurat di pintu masuk." },
+          { k: "生活（する）", r: "せいかつ（する）", m: "hidup", exJp: "避難所で数日間生活します。", exId: "Hidup di tempat evakuasi selama beberapa hari." },
+          { k: "下着", r: "したぎ", m: "pakaian dalam", exJp: "着替えの下着を袋に入れます。", exId: "Memasukkan pakaian dalam ganti ke dalam kantong." },
+          { k: "生理用品", r: "せいりようひん", m: "produk kebersihan untuk menstruasi", exJp: "リュックに生理用品も入れておきます。", exId: "Memasukkan juga produk kebersihan menstruasi ke ransel." },
+          { k: "使い捨てカイロ", r: "つかいすてカイロ", m: "bantalan pemanas / penghangat sekali pakai", exJp: "冬は使い捨てカイロがあると便利です。", exId: "Saat musim dingin, praktis jika ada penghangat sekali pakai." },
+          { k: "粉ミルク", r: "こなミルク", m: "susu bubuk", exJp: "赤ちゃんのために粉ミルクを用意します。", exId: "Menyiapkan susu bubuk untuk bayi." },
+          { k: "卓上コンロ", r: "たくじょうコンロ", m: "kompor portabel", exJp: "停電のときは卓上コンロでお湯を沸かします。", exId: "Saat listrik padam, merebus air dengan kompor portabel." },
+          { k: "アウトドア用品", r: "アウトドアようひん", m: "perlengkapan untuk kegiatan luar ruangan (outdoor)", exJp: "アウトドア用品は災害時にも役立ちます。", exId: "Perlengkapan outdoor juga berguna saat bencana." },
+          { k: "かぜ薬", r: "かぜぐすり", m: "obat flu; obat pilek", exJp: "常備薬としてかぜ薬を入れています。", exId: "Memasukkan obat flu sebagai obat persediaan." },
+          { k: "消毒液", r: "しょうどくえき", m: "larutan antiseptik", exJp: "けがをしたときのために消毒液を持ちます。", exId: "Membawa larutan antiseptik untuk berjaga-jaga jika terluka." },
+          { k: "現金", r: "げんきん", m: "uang tunai", exJp: "停電するとカードが使えないので現金を用意します。", exId: "Karena kartu tidak bisa dipakai saat mati listrik, siapkan uang tunai." },
+          { k: "預金通帳", r: "よきんつうちょう", m: "buku tabungan rekening bank", exJp: "預金通帳を貴重品袋に入れます。", exId: "Memasukkan buku tabungan ke dalam tas barang berharga." },
+          { k: "健康保険証", r: "けんこうほけんしょう", m: "kartu asuransi kesehatan", exJp: "健康保険証のコピーも持っておきます。", exId: "Menyimpan juga salinan kartu asuransi kesehatan." },
+          { k: "外国人登録証", r: "がいこくじんとうろくしょう", m: "kartu pendaftaran orang asing", exJp: "外国人登録証などの身分証明書を持ちます。", exId: "Membawa kartu identitas seperti kartu pendaftaran orang asing." },
+          { k: "缶づめ", r: "かんづめ", m: "makanan kaleng", exJp: "魚や果物の缶づめを保存しています。", exId: "Menyimpan makanan kaleng ikan dan buah." },
+          { k: "インスタント食品", r: "インスタントしょくひん", m: "makanan instan", exJp: "お湯で作れるインスタント食品を備えます。", exId: "Menyediakan makanan instan yang bisa dibuat dengan air panas." }
+        ]
+      }
+    };
+
+    // State
+    let userName = "";
+    let currentChapterKey = null;
+    let quizQueue = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    // DOM References
+    const screens = {
+      start: document.getElementById("screen-start"),
+      chapters: document.getElementById("screen-chapters"),
+      quiz: document.getElementById("screen-quiz"),
+      result: document.getElementById("screen-result")
+    };
+
+    const inputUsername = document.getElementById("input-username");
+    const nameError = document.getElementById("name-error");
+    const btnStart = document.getElementById("btn-start");
+    const btnBackStart = document.getElementById("btn-back-start");
+    const displayUserGreeting = document.getElementById("display-user-greeting");
+    const chapterListEl = document.getElementById("chapter-list");
+
+    const quizChapterLabel = document.getElementById("quiz-chapter-label");
+    const quizProgressLabel = document.getElementById("quiz-progress-label");
+    const quizUserChip = document.getElementById("quiz-user-chip");
+    const quizScoreChip = document.getElementById("quiz-score-chip");
+    const quizProgressBar = document.getElementById("quiz-progress-bar");
+    const kanjiDisplay = document.getElementById("kanji-display");
+    const optionsContainer = document.getElementById("options-container");
+    const btnQuitQuiz = document.getElementById("btn-quit-quiz");
+
+    const modalBackdrop = document.getElementById("explanation-modal");
+    const modalCard = document.getElementById("modal-card");
+    const modalStatusText = document.getElementById("modal-status-text");
+    const modalKanji = document.getElementById("modal-kanji");
+    const modalReading = document.getElementById("modal-reading");
+    const modalMeaning = document.getElementById("modal-meaning");
+    const modalExampleJp = document.getElementById("modal-example-jp");
+    const modalExampleId = document.getElementById("modal-example-id");
+    const btnModalNext = document.getElementById("btn-modal-next");
+
+    const evalUsername = document.getElementById("eval-username");
+    const evalChapter = document.getElementById("eval-chapter");
+    const evalScore = document.getElementById("eval-score");
+    const evalRankBadge = document.getElementById("eval-rank-badge");
+    const evalRankDesc = document.getElementById("eval-rank-desc");
+    const statTotal = document.getElementById("stat-total");
+    const statCorrect = document.getElementById("stat-correct");
+    const statWrong = document.getElementById("stat-wrong");
+    const btnRetryChapter = document.getElementById("btn-retry-chapter");
+    const btnChooseChapter = document.getElementById("btn-choose-chapter");
+
+    // Utilities
+    function showScreen(name) {
+      Object.keys(screens).forEach((key) => {
+        screens[key].classList.toggle("active", key === name);
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Build Chapter Cards dynamically using actual item counts
+    function renderChapters() {
+      chapterListEl.innerHTML = "";
+      Object.keys(KANJI_BANK).forEach((key) => {
+        const chapter = KANJI_BANK[key];
+        const total = chapter.items.length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chapter-card";
+        btn.innerHTML = `
+          <div class="chapter-card-info">
+            <span class="chapter-card-title">${chapter.title}</span>
+            <span class="chapter-card-sub">${chapter.subtitle}</span>
+          </div>
+          <span class="chapter-count-pill">${total} Soal</span>
+        `;
+        btn.addEventListener("click", () => startChapter(key));
+        chapterListEl.appendChild(btn);
+      });
+    }
+
+    // Start Flow
+    function handleStart() {
+      const val = inputUsername.value.trim();
+      if (!val) {
+        nameError.textContent = "Silakan masukkan nama kamu terlebih dahulu.";
+        inputUsername.focus();
+        return;
+      }
+      nameError.textContent = "";
+      userName = val;
+      displayUserGreeting.textContent = `Halo, ${userName}`;
+      showScreen("chapters");
+    }
+
+    btnStart.addEventListener("click", handleStart);
+    inputUsername.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleStart();
+      }
+    });
+    inputUsername.addEventListener("input", () => {
+      if (nameError.textContent) nameError.textContent = "";
+    });
+
+    btnBackStart.addEventListener("click", () => {
+      showScreen("start");
+      inputUsername.focus();
+    });
+
+    // Generate 3 plausible Hiragana distractors from the chapter pool (and global pool fallback)
+    function buildChoices(correctItem, chapterItems) {
+      const correctReading = correctItem.r;
+      const targetLen = correctReading.length;
+
+      const sameChapterCandidates = Array.from(
+        new Set(chapterItems.map((it) => it.r).filter((r) => r !== correctReading))
+      );
+
+      sameChapterCandidates.sort((a, b) => {
+        const diffA = Math.abs(a.length - targetLen);
+        const diffB = Math.abs(b.length - targetLen);
+        if (diffA !== diffB) return diffA - diffB;
+        return Math.random() - 0.5;
+      });
+
+      const poolSlice = sameChapterCandidates.slice(0, 12);
+      const chosenDistractors = shuffleArray(poolSlice).slice(0, 3);
+
+      if (chosenDistractors.length < 3) {
+        const allReadings = Array.from(
+          new Set(
+            Object.values(KANJI_BANK)
+              .flatMap((ch) => ch.items.map((it) => it.r))
+              .filter((r) => r !== correctReading && !chosenDistractors.includes(r))
+          )
+        );
+        const extra = shuffleArray(allReadings).slice(0, 3 - chosenDistractors.length);
+        chosenDistractors.push(...extra);
+      }
+
+      return shuffleArray([correctReading, ...chosenDistractors]);
+    }
+
+    // Quiz Flow
+    function startChapter(chapterKey) {
+      currentChapterKey = chapterKey;
+      const chapter = KANJI_BANK[chapterKey];
+      quizQueue = shuffleArray(chapter.items);
+      currentIndex = 0;
+      score = 0;
+      isAnswered = false;
+
+      quizChapterLabel.textContent = chapter.title;
+      quizUserChip.textContent = userName;
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      isAnswered = false;
+      const total = quizQueue.length;
+      const currentItem = quizQueue[currentIndex];
+
+      quizProgressLabel.textContent = `Soal ${currentIndex + 1} / ${total}`;
+      quizScoreChip.textContent = `Benar: ${score}`;
+      const pct = Math.round((currentIndex / total) * 100);
+      quizProgressBar.style.width = `${pct}%`;
+
+      kanjiDisplay.className = "kanji-question-text";
+      if (currentItem.k.length >= 10) {
+        kanjiDisplay.classList.add("long-phrase");
+      } else if (currentItem.k.length >= 6) {
+        kanjiDisplay.classList.add("medium-phrase");
+      }
+      kanjiDisplay.textContent = currentItem.k;
+
+      const choices = buildChoices(currentItem, KANJI_BANK[currentChapterKey].items);
+      const keys = ["A", "B", "C", "D"];
+
+      optionsContainer.innerHTML = "";
+      choices.forEach((readingText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <span class="option-key">${keys[idx]}</span>
+          <span class="option-reading">${readingText}</span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(readingText, currentItem));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedReading, item) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const optionButtons = optionsContainer.querySelectorAll(".option-btn");
+      optionButtons.forEach((b) => {
+        b.disabled = true;
+      });
+
+      const isCorrect = selectedReading === item.r;
+      if (isCorrect) {
+        score += 1;
+        quizScoreChip.textContent = `Benar: ${score}`;
+      }
+
+      modalCard.classList.remove("is-correct", "is-wrong");
+      if (isCorrect) {
+        modalCard.classList.add("is-correct");
+        modalStatusText.textContent = "Benar";
+      } else {
+        modalCard.classList.add("is-wrong");
+        modalStatusText.textContent = "Salah";
+      }
+
+      modalKanji.textContent = item.k;
+      modalReading.textContent = item.r;
+      modalMeaning.textContent = item.m;
+      modalExampleJp.textContent = item.exJp;
+      modalExampleId.textContent = item.exId;
+
+      modalBackdrop.classList.add("open");
+      btnModalNext.focus();
+    }
+
+    function handleNextFromModal() {
+      modalBackdrop.classList.remove("open");
+      currentIndex += 1;
+      if (currentIndex < quizQueue.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    btnModalNext.addEventListener("click", handleNextFromModal);
+
+    btnQuitQuiz.addEventListener("click", () => {
+      modalBackdrop.classList.remove("open");
+      showScreen("chapters");
+    });
+
+    // Results Screen
+    function showResults() {
+      const chapter = KANJI_BANK[currentChapterKey];
+      const total = quizQueue.length;
+      const wrong = total - score;
+      const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+
+      evalUsername.textContent = userName;
+      evalChapter.textContent = chapter.title;
+      evalScore.textContent = `${percentage}%`;
+
+      statTotal.textContent = total;
+      statCorrect.textContent = score;
+      statWrong.textContent = wrong;
+
+      evalRankBadge.className = "rank-badge";
+      if (percentage >= 85) {
+        evalRankBadge.classList.add("rank-king");
+        evalRankBadge.textContent = "King";
+        evalRankDesc.textContent = "Sempurna! Penguasaan cara baca Kanji kamu sangat kuat dan konsisten.";
+      } else if (percentage >= 60) {
+        evalRankBadge.classList.add("rank-senpai");
+        evalRankBadge.textContent = "Senpai";
+        evalRankDesc.textContent = "Bagus sekali! Pemahaman Kanji kamu sudah solid, sedikit lagi menuju tingkat King.";
+      } else {
+        evalRankBadge.classList.add("rank-nyuumon");
+        evalRankBadge.textContent = "Nyuumon";
+        evalRankDesc.textContent = "Langkah awal yang baik! Terus ulangi latihan agar semakin hafal setiap bacaan Kanji.";
+      }
+
+      showScreen("result");
+    }
+
+    btnRetryChapter.addEventListener("click", () => {
+      if (currentChapterKey) {
+        startChapter(currentChapterKey);
+      }
+    });
+
+    btnChooseChapter.addEventListener("click", () => {
+      showScreen("chapters");
+    });
+
+    // Initialize
+    renderChapters();
+  </script>
+</body>
+</html>
